@@ -1,0 +1,16 @@
+{
+  "name": "baristabot-js",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js клиент MoveIt 2 для OpenArm (rclnodejs)",
+  "engines": {
+    "node": ">=20.20.2"
+  },
+  "scripts": {
+    "demo": "node demo-move.mjs"
+  },
+  "dependencies": {
+    "rclnodejs": "^2.3.2"
+  }
+}
