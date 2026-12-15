@@ -16,6 +16,8 @@
 # cd src
 # git clone https://github.com/enactic/openarm_ros2 --depth=1
 # git clone https://github.com/enactic/openarm_description.git --depth=1
+# git clone https://github.com/enactic/openarm_mujoco.git --depth=1
+# git clone https://github.com/ros-controls/mujoco_ros2_control.git --depth=1
 # cd ..
 # sudo apt update
 # sudo add-apt-repository -y ppa:openarm/main
@@ -23,9 +25,16 @@
 # sudo apt install -y libopenarm-can-dev openarm-can-utils
 # sudo apt install ros-humble-zed-description
 # sudo apt install ros-humble-pymoveit2
+# sudo apt install ros-humble-mujoco-ros2-control
 # source /opt/ros/humble/setup.bash
 # source install/setup.bash 
 # colcon build 
+# export PYTHONPATH=$PWD/src:$PYTHONPATH
+# pip install --user mujoco numpy
+# sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers
+# rosdep install --from-paths src --ignore-src -r -y
+# colcon build --packages-up-to mujoco_ros2_control_demos
+# source install/setup.bash
 
 source /opt/ros/humble/setup.bash
 source install/setup.bash
