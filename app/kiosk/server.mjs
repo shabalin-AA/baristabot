@@ -3,7 +3,7 @@
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getDrinks } from './store.mjs';
+import { getDrinks, validateRecipes } from './store.mjs';
 import { addClient, broadcast, watchIngredients } from './sse.mjs';
 import { createOrchestrator } from './orchestrator.mjs';
 
@@ -17,6 +17,10 @@ app.use(express.static(path.join(ROOT, 'public')));
 const orchestrator = createOrchestrator();
 setInterval(() => orchestrator.checkStuck(), 10 * 1000).unref();
 watchIngredients();
+
+// Валидация рецептов при старте: неизвестные ингредиенты логируются,
+// чтобы проблема конфигурации была видна сразу, а не в рантайме.
+validateRecipes().catch((err) => console.error('Валидация рецептов не выполнена:', err));
 
 app.get('/drinks', async (req, res) => {
   try {

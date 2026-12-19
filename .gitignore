@@ -4,4 +4,5 @@ log/
 src/
 app/js/node_modules/
 app/kiosk/node_modules/
+app/kiosk/orders.log
 __pycache__/

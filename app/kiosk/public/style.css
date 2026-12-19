@@ -1,65 +1,92 @@
-/* Кофейная палитра: белый фон, коричневый текст, зелёные акценты */
+/* Тема киоска: цвета и размеры собраны в :root — смена темы = правка одного блока */
+:root {
+  /* Палитра: белый фон, коричневый текст, зелёные акценты */
+  --bg: #faf7f2;
+  --surface: #fff;
+  --text: #3e2c20;
+  --text-strong: #5b3a24;
+  --text-muted: #8a7461;
+  --border: #e7ddd1;
+  --border-soft: #f0e9df;
+  --accent: #6f4e37;       /* кофейный: hover, левая кромка карточки, прогресс */
+  --success: #2e7d4f;
+  --error: #c0392b;
+  --warning: #b26a00;
+  --btn-bg: #f3ede4;
+  --btn-border: #e0d5c6;
+  --backdrop: rgba(62, 44, 32, 0.45);
+  --shadow-card: rgba(91, 58, 36, 0.1);
+  --shadow-modal: rgba(62, 44, 32, 0.25);
+  --shadow-fab: rgba(46, 125, 79, 0.35);
+
+  /* Размеры и скругления */
+  --radius: 14px;
+  --radius-btn: 10px;
+  --space: 20px;
+  --font-size: 16px;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #faf7f2;
-  color: #3e2c20;
+  background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
 }
 
 header {
   padding: 24px 32px;
-  border-bottom: 2px solid #e7ddd1;
-  background: #fff;
+  border-bottom: 2px solid var(--border);
+  background: var(--surface);
 }
-header h1 { font-size: 28px; font-weight: 700; color: #5b3a24; }
-header p { color: #8a7461; margin-top: 4px; }
+header h1 { font-size: 28px; font-weight: 700; color: var(--text-strong); }
+header p { color: var(--text-muted); margin-top: 4px; }
 
 main { padding: 32px; }
 
 /* Экраны-состояния */
 .screen { text-align: center; padding: 80px 24px; }
 .screen h2 { font-size: 26px; margin-bottom: 12px; }
-.screen p { color: #8a7461; }
+.screen p { color: var(--text-muted); }
 
 .spinner {
   width: 48px; height: 48px;
-  border: 4px solid #e7ddd1;
-  border-top-color: #6f4e37;
+  border: 4px solid var(--border);
+  border-top-color: var(--accent);
   border-radius: 50%;
-  margin: 0 auto 20px;
+  margin: 0 auto var(--space);
   animation: spin 0.9s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.success { color: #2e7d4f; }
-.error { color: #c0392b; }
-.order-number { font-size: 40px; font-weight: 800; color: #5b3a24; margin: 16px 0; }
+.success { color: var(--success); }
+.error { color: var(--error); }
+.order-number { font-size: 40px; font-weight: 800; color: var(--text-strong); margin: 16px 0; }
 
 /* Список напитков */
 .drinks {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
+  gap: var(--space);
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .drink {
-  background: #fff;
-  border: 1px solid #e7ddd1;
-  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 24px;
   cursor: pointer;
   transition: border-color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
-.drink:hover:not(.disabled) { border-color: #6f4e37; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(91, 58, 36, 0.1); }
+.drink:hover:not(.disabled) { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 14px var(--shadow-card); }
 .drink.disabled { opacity: 0.45; cursor: not-allowed; }
-.drink h3 { font-size: 22px; margin-bottom: 8px; color: #3e2c20; }
-.drink .price { font-size: 20px; color: #2e7d4f; font-weight: 700; }
-.drink .composition { color: #8a7461; font-size: 14px; margin-top: 10px; }
-.drink .unavailable { color: #c0392b; font-size: 14px; margin-top: 10px; }
+.drink h3 { font-size: 22px; margin-bottom: 8px; color: var(--text); }
+.drink .price { font-size: 20px; color: var(--success); font-weight: 700; }
+.drink .composition { color: var(--text-muted); font-size: 14px; margin-top: 10px; }
+.drink .unavailable { color: var(--error); font-size: 14px; margin-top: 10px; }
 
 /* Плавающая кнопка корзины (внизу справа) */
 .cart-fab {
@@ -68,29 +95,29 @@ main { padding: 32px; }
   bottom: 32px;
   padding: 16px 28px;
   font-size: 18px;
-  box-shadow: 0 6px 20px rgba(46, 125, 79, 0.35);
+  box-shadow: 0 6px 20px var(--shadow-fab);
   z-index: 10;
 }
 
 /* Модалка корзины / подтверждения */
 .modal-backdrop {
   position: fixed; inset: 0;
-  background: rgba(62, 44, 32, 0.45);
+  background: var(--backdrop);
   display: flex; align-items: center; justify-content: center;
 }
 .modal {
-  background: #fff;
-  border: 1px solid #e7ddd1;
-  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 32px;
   width: 460px;
   max-width: 90vw;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 10px 40px rgba(62, 44, 32, 0.25);
+  box-shadow: 0 10px 40px var(--shadow-modal);
 }
-.modal h3 { font-size: 24px; margin-bottom: 16px; color: #5b3a24; }
-.modal .price { font-size: 22px; color: #2e7d4f; margin-bottom: 24px; }
+.modal h3 { font-size: 24px; margin-bottom: 16px; color: var(--text-strong); }
+.modal .price { font-size: 22px; color: var(--success); margin-bottom: 24px; }
 .modal .actions { display: flex; gap: 12px; margin-top: 24px; }
 
 .cart-item {
@@ -98,7 +125,7 @@ main { padding: 32px; }
   justify-content: space-between;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid #f0e9df;
+  border-bottom: 1px solid var(--border-soft);
 }
 .cart-item .name { font-size: 17px; }
 .cart-item .qty-controls { display: flex; align-items: center; gap: 10px; }
@@ -108,58 +135,58 @@ main { padding: 32px; }
   font-size: 18px;
   line-height: 1;
 }
-.cart-item .item-price { min-width: 90px; text-align: right; color: #5b3a24; }
+.cart-item .item-price { min-width: 90px; text-align: right; color: var(--text-strong); }
 
 button {
   font: inherit;
   padding: 12px 24px;
-  border-radius: 10px;
-  border: 1px solid #e0d5c6;
-  background: #f3ede4;
-  color: #3e2c20;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--text);
   cursor: pointer;
 }
-button.primary { background: #2e7d4f; border-color: #2e7d4f; color: #fff; flex: 1; font-weight: 600; }
+button.primary { background: var(--success); border-color: var(--success); color: #fff; flex: 1; font-weight: 600; }
 button:hover { filter: brightness(1.06); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Терминал выдачи */
-.orders { display: grid; gap: 16px; max-width: 900px; margin: 0 auto; }
+.orders { display: grid; gap: var(--space); max-width: 900px; margin: 0 auto; }
 
 .order {
-  background: #fff;
-  border: 1px solid #e7ddd1;
-  border-left: 6px solid #6f4e37;
-  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius);
   padding: 20px 24px;
 }
 .order .row { display: flex; justify-content: space-between; align-items: baseline; }
-.order .number { font-size: 34px; font-weight: 800; color: #5b3a24; }
-.order .status { font-size: 18px; color: #8a7461; }
-.order .step { color: #8a7461; margin-top: 6px; font-size: 15px; }
+.order .number { font-size: 34px; font-weight: 800; color: var(--text-strong); }
+.order .status { font-size: 18px; color: var(--text-muted); }
+.order .step { color: var(--text-muted); margin-top: 6px; font-size: 15px; }
 
 .progress {
   height: 8px;
-  background: #f0e9df;
+  background: var(--border-soft);
   border-radius: 4px;
   margin-top: 14px;
   overflow: hidden;
 }
 .progress > div {
   height: 100%;
-  background: #6f4e37;
+  background: var(--accent);
   border-radius: 4px;
   transition: width 0.4s;
 }
 
-.order.ready { border-left-color: #2e7d4f; background: #f2faf5; }
-.order.ready .number { color: #2e7d4f; }
-.order.ready .status { color: #2e7d4f; font-weight: 700; }
-.order.ready .progress > div { background: #2e7d4f; }
+.order.ready { border-left-color: var(--success); background: #f2faf5; }
+.order.ready .number { color: var(--success); }
+.order.ready .status { color: var(--success); font-weight: 700; }
+.order.ready .progress > div { background: var(--success); }
 
-.order.failed { border-left-color: #c0392b; }
-.order.failed .number { color: #c0392b; }
-.order.failed .status { color: #c0392b; font-weight: 700; }
+.order.failed { border-left-color: var(--error); }
+.order.failed .number { color: var(--error); }
+.order.failed .status { color: var(--error); font-weight: 700; }
 
-.empty { text-align: center; color: #8a7461; padding: 80px 0; font-size: 20px; }
-.offline { text-align: center; color: #b26a00; padding: 12px; }
+.empty { text-align: center; color: var(--text-muted); padding: 80px 0; font-size: 20px; }
+.offline { text-align: center; color: var(--warning); padding: 12px; }
