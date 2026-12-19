@@ -1,0 +1,10 @@
+{
+  "name": "Капучино",
+  "price": 200,
+  "ingredients": {
+    "coffee": 18,
+    "water": 0.04,
+    "milk": 0.15,
+    "cup": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Латте",
+  "price": 220,
+  "ingredients": {
+    "coffee": 18,
+    "water": 0.04,
+    "milk": 0.2,
+    "cup": 1
+  }
+}

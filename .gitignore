@@ -3,3 +3,5 @@ install/
 log/
 src/
 app/js/node_modules/
+app/kiosk/node_modules/
+__pycache__/

@@ -1,0 +1,9 @@
+{
+  "name": "Эспрессо",
+  "price": 120,
+  "ingredients": {
+    "coffee": 18,
+    "water": 0.04,
+    "cup": 1
+  }
+}
