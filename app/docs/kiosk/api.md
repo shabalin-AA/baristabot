@@ -27,7 +27,7 @@
 `missing` — нехватка по ингредиентам (`needed` / `rest`), заполняется у недоступных напитков.
 `template` — имя шаблона плана движений (`recipes/<id>.json`); без него используется `espresso_based`.
 
-Единицы ингредиентов задаются в `config/ingredients.json`: `coffee` — шоты эспрессо (1 шот = 36 г / 25 с), `milk`/`water` — литры, `cup` — штуки.
+Единицы ингредиентов задаются в `config/ingredients.json`: `coffee` — шоты эспрессо (1 шот = 36 г / 25 с), `milk`/`water`/`syrup` — литры, `cup` — штуки.
 
 ### Шаблоны планов
 
@@ -38,7 +38,7 @@
 
 Доступные операции: `place_cup`, `brew`, `steam_milk`, `pour_syrup`, `serve`, `home`.
 В конец плана заказа добавляется `home` (один раз); план напитка повторяется по `qty`.
-Свойства операций берутся из рецепта: `brew` → `{ shots, volume_ml }`, `steam_milk`/`pour_syrup` → `{ volume_ml }`.
+Свойства операций берутся из рецепта: `brew` → `{ shots, volume_l }`, `steam_milk`/`pour_syrup` → `{ volume_l }` (объёмы в литрах).
 
 Отладка без робота: `npm run plan -- <drinkId>` печатает план напитка.
 

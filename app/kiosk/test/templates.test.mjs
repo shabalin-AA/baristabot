@@ -10,7 +10,7 @@ const ops = (recipe) => espressoBased(recipe).map((o) => o.op);
 test('espresso_based: эспрессо — стакан, кофе, выдача', () => {
   const plan = espressoBased({ id: 'espresso', ingredients: { coffee: 1, water: 0.04, cup: 1 } });
   assert.deepEqual(ops({ ingredients: { coffee: 1, water: 0.04, cup: 1 } }), ['place_cup', 'brew', 'serve']);
-  assert.deepEqual(plan[1].params, { shots: 1, volume_ml: 40 });
+  assert.deepEqual(plan[1].params, { shots: 1, volume_l: 0.04 });
 });
 
 test('espresso_based: капучино добавляет взбивание молока', () => {
@@ -19,12 +19,12 @@ test('espresso_based: капучино добавляет взбивание м�
   const brew = espressoBased(recipe).find((o) => o.op === 'brew');
   assert.equal(brew.params.shots, 1, 'кофе измеряется в шотах');
   const milk = espressoBased(recipe).find((o) => o.op === 'steam_milk');
-  assert.equal(milk.params.volume_ml, 150, 'литры переводятся в миллилитры');
+  assert.equal(milk.params.volume_l, 0.15, 'объём передаётся в литрах');
 });
 
 test('espresso_based: американо с водой в литрах', () => {
   const recipe = { id: 'americano', ingredients: { coffee: 1, water: 0.15, cup: 1 } };
-  assert.equal(espressoBased(recipe).find((o) => o.op === 'brew').params.volume_ml, 150);
+  assert.equal(espressoBased(recipe).find((o) => o.op === 'brew').params.volume_l, 0.15);
 });
 
 test('espresso_based: у каждого шага есть label для табло', () => {
@@ -39,12 +39,12 @@ test('raf: сливки → сироп → кофе → взбить → выд�
   const recipe = {
     id: 'raf',
     template: 'raf',
-    ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 20, cup: 1 },
+    ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 0.02, cup: 1 },
   };
   assert.deepEqual(raf(recipe).map((o) => o.op), [
     'place_cup', 'steam_milk', 'pour_syrup', 'brew', 'steam_milk', 'serve',
   ]);
-  assert.equal(raf(recipe).find((o) => o.op === 'pour_syrup').params.volume_ml, 20);
+  assert.equal(raf(recipe).find((o) => o.op === 'pour_syrup').params.volume_l, 0.02);
 });
 
 test('raf: без сиропа шаг пропускается', () => {

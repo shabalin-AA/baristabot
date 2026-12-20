@@ -10,10 +10,10 @@ import { withRobotLock, resetRobotQueue } from '../ops/queue.mjs';
 const RECIPES = {
   espresso: { id: 'espresso', name: 'Эспрессо', price: 120, template: 'espresso_based', ingredients: { coffee: 1, water: 0.04, cup: 1 } },
   cappuccino: { id: 'cappuccino', name: 'Капучино', price: 200, template: 'espresso_based', ingredients: { coffee: 1, water: 0.04, milk: 0.15, cup: 1 } },
-  raf: { id: 'raf', name: 'Раф', price: 250, template: 'raf', ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 20, cup: 1 } },
+  raf: { id: 'raf', name: 'Раф', price: 250, template: 'raf', ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 0.02, cup: 1 } },
 };
 
-const STOCK = { coffee: 100, water: 10, milk: 5, cream: 5, syrup: 500, cup: 100 };
+const STOCK = { coffee: 100, water: 10, milk: 5, cream: 5, syrup: 0.5, cup: 100 };
 
 // Ин-memory склад: те же контракты, что у store.mjs, но без диска.
 function createFakeStore() {

@@ -21,7 +21,7 @@ export const OPS = {
       const shots = Math.max(1, Math.round(params.shots ?? 1));
       for (let i = 0; i < shots; i += 1) {
         await robot.pressButton();
-        await robot.waitFor(params.volume_ml ?? 0, 'volume_ml');
+        await robot.waitFor(params.volume_l ?? 0, 'volume_l');
       }
     },
   },
@@ -29,14 +29,14 @@ export const OPS = {
     label: 'Взбить молоко',
     run: async (robot, params, positions) => {
       await robot.moveTo(positions.milkSteamer);
-      await robot.waitFor(params.volume_ml ?? 0, 'volume_ml');
+      await robot.waitFor(params.volume_l ?? 0, 'volume_l');
     },
   },
   pour_syrup: {
     label: 'Добавить сироп',
     run: async (robot, params, positions) => {
       await robot.moveTo(positions.syrupDispenser);
-      await robot.waitFor(params.volume_ml ?? 0, 'volume_ml');
+      await robot.waitFor(params.volume_l ?? 0, 'volume_l');
     },
   },
   serve: {

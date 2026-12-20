@@ -28,7 +28,7 @@
       "unit": "l",
       "source": "coffeeMachine",
       "op": "brew",
-      "param": "volume_ml"
+      "param": "volume_l"
     },
     "milk": {
       "name": "Молоко",
@@ -36,7 +36,7 @@
       "unit": "l",
       "source": "milkSteamer",
       "op": "steam_milk",
-      "param": "volume_ml"
+      "param": "volume_l"
     },
     "cream": {
       "name": "Сливки",
@@ -44,15 +44,15 @@
       "unit": "l",
       "source": "milkSteamer",
       "op": "steam_milk",
-      "param": "volume_ml"
+      "param": "volume_l"
     },
     "syrup": {
       "name": "Сироп",
       "category": "syrup",
-      "unit": "ml",
+      "unit": "l",
       "source": "syrupDispenser",
       "op": "pour_syrup",
-      "param": "volume_ml"
+      "param": "volume_l"
     },
     "cinnamon": {
       "name": "Корица",

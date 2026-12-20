@@ -21,7 +21,7 @@ test('resolvePlan: template espresso_based', async () => {
 test('resolvePlan: template raf даёт другой порядок операций', async () => {
   const ops = await resolvePlan({
     template: 'raf',
-    ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 20, cup: 1 },
+    ingredients: { coffee: 1, water: 0.04, cream: 0.1, syrup: 0.02, cup: 1 },
   });
   assert.deepEqual(ops.map((o) => o.op), [
     'place_cup', 'steam_milk', 'pour_syrup', 'brew', 'steam_milk', 'serve',

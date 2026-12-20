@@ -17,16 +17,16 @@ export default function buildPlan(recipe) {
     label: 'Сварить эспрессо',
     params: {
       shots: ing.coffee ?? 1,
-      volume_ml: toMl(ing.water ?? 0),
+      volume_l: ing.water ?? 0,
     },
   });
 
   if ((ing.milk ?? 0) > 0 || (ing.cream ?? 0) > 0) {
-    const volumeMl = toMl((ing.milk ?? 0) + (ing.cream ?? 0));
+    const volumeL = (ing.milk ?? 0) + (ing.cream ?? 0);
     ops.push({
       op: 'steam_milk',
       label: 'Взбить молоко',
-      params: { volume_ml: volumeMl },
+      params: { volume_l: volumeL },
     });
   }
 
@@ -37,9 +37,4 @@ export default function buildPlan(recipe) {
   });
 
   return ops;
-}
-
-// Ингредиенты хранятся в литрах (см. store.mjs), операции робота — в миллилитрах.
-function toMl(liters) {
-  return Math.round(liters * 1000);
 }

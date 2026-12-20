@@ -92,10 +92,11 @@ export function createMockRobot(options = {}) {
       await sleep(actionMs('press_brew'));
     },
 
-    // Дозирование: мок спит пропорционально объёму, но не дольше разумного.
-    async waitFor(amount, unit = 'volume_ml') {
+    // Дозирование: мок спит пропорционально объёму в литрах (1 л ≈ 1000 мс,
+    // т.е. 40 мл ≈ 40 мс), но не дольше разумного.
+    async waitFor(amount, unit = 'volume_l') {
       await loadConfig();
-      const perMs = unit === 'volume_ml' ? 1 : 10;
+      const perMs = unit === 'volume_l' ? 1000 : 10;
       const ms = Math.min(5000, Math.round((amount ?? 0) * perMs));
       record(`waitFor ${amount} ${unit} (~${ms}ms)`);
       await sleep(Math.max(0, ms));

@@ -42,7 +42,7 @@ test('mock_robot: мок удовлетворяет контракту и пиш
   const robot = createMockRobot({ positions: POSITIONS, log: false, config: FAST_CONFIG });
   await robot.moveTo(POSITIONS.coffeeMachine);
   await robot.pressButton();
-  await robot.waitFor(40, 'volume_ml');
+  await robot.waitFor(0.04, 'volume_l');
   await robot.home();
   assert.deepEqual(robot.trace.map((t) => t.split(' ')[0]), ['moveTo', 'pressButton', 'waitFor', 'home']);
 });
@@ -55,17 +55,17 @@ test('executeOp: place_cup берёт стакан и закрывает gripper
 
 test('executeOp: brew варит нужное число шотов', async () => {
   const robot = createMockRobot({ positions: POSITIONS, log: false, config: FAST_CONFIG });
-  await executeOp('brew', robot, { shots: 2, volume_ml: 40 }, POSITIONS);
+  await executeOp('brew', robot, { shots: 2, volume_l: 0.04 }, POSITIONS);
   assert.deepEqual(robot.trace.map((t) => t.split(' ')[0]), ['moveTo', 'pressButton', 'waitFor', 'pressButton', 'waitFor']);
 });
 
 test('executeOp: steam_milk и pour_syrup идут к своим источникам', async () => {
   const milk = createMockRobot({ positions: POSITIONS, log: false, config: FAST_CONFIG });
-  await executeOp('steam_milk', milk, { volume_ml: 150 }, POSITIONS);
+  await executeOp('steam_milk', milk, { volume_l: 0.15 }, POSITIONS);
   assert.equal(milk.trace[0], 'moveTo milkSteamer');
 
   const syrup = createMockRobot({ positions: POSITIONS, log: false, config: FAST_CONFIG });
-  await executeOp('pour_syrup', syrup, { volume_ml: 20 }, POSITIONS);
+  await executeOp('pour_syrup', syrup, { volume_l: 0.02 }, POSITIONS);
   assert.equal(syrup.trace[0], 'moveTo syrupDispenser');
 });
 
