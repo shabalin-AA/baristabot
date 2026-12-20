@@ -1,0 +1,66 @@
+{
+  "categories": {
+    "base": "Основа напитка",
+    "milk": "Молочные",
+    "syrup": "Сиропы",
+    "topping": "Топпинги"
+  },
+  "ingredients": {
+    "cup": {
+      "name": "Стакан",
+      "category": "base",
+      "unit": "pcs",
+      "source": "cupDispenser",
+      "op": "place_cup",
+      "param": "count"
+    },
+    "coffee": {
+      "name": "Кофе",
+      "category": "base",
+      "unit": "shot",
+      "source": "coffeeMachine",
+      "op": "brew",
+      "param": "shots"
+    },
+    "water": {
+      "name": "Вода",
+      "category": "base",
+      "unit": "l",
+      "source": "coffeeMachine",
+      "op": "brew",
+      "param": "volume_ml"
+    },
+    "milk": {
+      "name": "Молоко",
+      "category": "milk",
+      "unit": "l",
+      "source": "milkSteamer",
+      "op": "steam_milk",
+      "param": "volume_ml"
+    },
+    "cream": {
+      "name": "Сливки",
+      "category": "milk",
+      "unit": "l",
+      "source": "milkSteamer",
+      "op": "steam_milk",
+      "param": "volume_ml"
+    },
+    "syrup": {
+      "name": "Сироп",
+      "category": "syrup",
+      "unit": "ml",
+      "source": "syrupDispenser",
+      "op": "pour_syrup",
+      "param": "volume_ml"
+    },
+    "cinnamon": {
+      "name": "Корица",
+      "category": "topping",
+      "unit": "g",
+      "source": "toppingDispenser",
+      "op": "add_topping",
+      "param": "grams"
+    }
+  }
+}

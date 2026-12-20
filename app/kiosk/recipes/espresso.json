@@ -1,8 +1,9 @@
 {
   "name": "Эспрессо",
   "price": 120,
+  "template": "espresso_based",
   "ingredients": {
-    "coffee": 18,
+    "coffee": 1,
     "water": 0.04,
     "cup": 1
   }

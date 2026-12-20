@@ -1,0 +1,71 @@
+{
+  "frame": "openarm_left_base_link",
+  "positions": {
+    "home": {
+      "x": 0.0,
+      "y": 0.123,
+      "z": -0.436,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 2000
+    },
+    "cupDispenser": {
+      "x": 0.32,
+      "y": 0.18,
+      "z": -0.28,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 3000
+    },
+    "coffeeMachine": {
+      "x": 0.36,
+      "y": 0.05,
+      "z": -0.25,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 3000
+    },
+    "milkSteamer": {
+      "x": 0.34,
+      "y": 0.22,
+      "z": -0.22,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 3000
+    },
+    "syrupDispenser": {
+      "x": 0.30,
+      "y": -0.10,
+      "z": -0.26,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 3000
+    },
+    "servingTray": {
+      "x": 0.38,
+      "y": -0.18,
+      "z": -0.30,
+      "qx": 0.0,
+      "qy": 0.0,
+      "qz": 0.0,
+      "qw": 1.0,
+      "durationMs": 3000
+    }
+  },
+  "actions": {
+    "press_brew": 2500,
+    "steam_milk": 2000,
+    "pour_syrup": 1500,
+    "add_topping": 1000
+  }
+}

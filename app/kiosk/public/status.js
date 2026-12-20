@@ -1,5 +1,5 @@
 // Терминал выдачи: номера заказов со статусами. Выдачу подтверждает
-// оператор (или в будущем физический датчик) через POST /orders/:number/pickup.
+// оператор (или в будущем физический датчик) через POST /orders/:number/serve.
 
 const app = document.getElementById('app');
 
@@ -40,7 +40,10 @@ function renderOrder(order) {
   card.append(row);
 
   if (order.status === 'cooking') {
-    card.append(el('div', 'step', `Шаг ${order.step} из ${order.totalSteps}`));
+    const stepText = order.currentAction
+      ? `${order.currentAction} (${order.step} из ${order.totalSteps})`
+      : `Шаг ${order.step} из ${order.totalSteps}`;
+    card.append(el('div', 'step', stepText));
     const bar = el('div', 'progress');
     const fill = el('div');
     fill.style.width = `${order.totalSteps ? (order.step / order.totalSteps) * 100 : 0}%`;
@@ -50,17 +53,17 @@ function renderOrder(order) {
 
   if (order.status === 'ready') {
     // Кнопка имитирует срабатывание датчика в зоне выдачи.
-    const pickup = el('button', 'primary', 'Выдан');
-    pickup.style.marginTop = '14px';
-    pickup.addEventListener('click', async () => {
-      pickup.disabled = true;
+    const serve = el('button', 'primary', 'Выдан');
+    serve.style.marginTop = '14px';
+    serve.addEventListener('click', async () => {
+      serve.disabled = true;
       try {
-        await fetch(`/orders/${order.number}/pickup`, { method: 'POST' });
+        await fetch(`/orders/${order.number}/serve`, { method: 'POST' });
       } catch {
-        pickup.disabled = false;
+        serve.disabled = false;
       }
     });
-    card.append(pickup);
+    card.append(serve);
   }
   return card;
 }
@@ -115,7 +118,7 @@ function connectSSE() {
   source.addEventListener('order_updated', (e) => upsertOrder(JSON.parse(e.data)));
   source.addEventListener('order_ready', (e) => upsertOrder(JSON.parse(e.data)));
   source.addEventListener('order_failed', (e) => upsertOrder(JSON.parse(e.data)));
-  source.addEventListener('order_handed_over', (e) => removeOrder(JSON.parse(e.data).number));
+  source.addEventListener('order_served', (e) => removeOrder(JSON.parse(e.data).number));
 
   source.onopen = () => {
     if (offline) refreshOrders(); // связь восстановилась — актуальные данные

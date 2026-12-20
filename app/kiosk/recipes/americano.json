@@ -1,8 +1,9 @@
 {
   "name": "Американо",
   "price": 150,
+  "template": "espresso_based",
   "ingredients": {
-    "coffee": 18,
+    "coffee": 1,
     "water": 0.15,
     "cup": 1
   }

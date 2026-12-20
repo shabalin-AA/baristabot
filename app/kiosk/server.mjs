@@ -18,8 +18,8 @@ const orchestrator = createOrchestrator();
 setInterval(() => orchestrator.checkStuck(), 10 * 1000).unref();
 watchIngredients();
 
-// Валидация рецептов при старте: неизвестные ингредиенты логируются,
-// чтобы проблема конфигурации была видна сразу, а не в рантайме.
+// Валидация рецептов при старте: неизвестные ингредиенты и ингредиенты без
+// метаданных логируются, чтобы проблема конфигурации была видна сразу.
 validateRecipes().catch((err) => console.error('Валидация рецептов не выполнена:', err));
 
 app.get('/drinks', async (req, res) => {
@@ -60,14 +60,14 @@ app.post('/orders', async (req, res) => {
 });
 
 // Выдача заказа: сейчас — ручной вызов (имитация), затем физический датчик.
-app.post('/orders/:number/pickup', async (req, res) => {
+app.post('/orders/:number/serve', async (req, res) => {
   const number = Number.parseInt(req.params.number, 10);
   if (!Number.isInteger(number)) {
     res.status(400).json({ error: 'Некорректный номер заказа' });
     return;
   }
   try {
-    const order = await orchestrator.pickupOrder(number);
+    const order = await orchestrator.serveOrder(number);
     res.json(order);
   } catch (err) {
     if (err.code === 409) {
@@ -75,7 +75,7 @@ app.post('/orders/:number/pickup', async (req, res) => {
     } else if (err.code === 404) {
       res.status(404).json({ error: err.message });
     } else {
-      console.error('POST /orders/:number/pickup', err);
+      console.error('POST /orders/:number/serve', err);
       res.status(500).json({ error: 'Внутренняя ошибка' });
     }
   }

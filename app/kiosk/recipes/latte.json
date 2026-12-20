@@ -1,8 +1,9 @@
 {
   "name": "Латте",
   "price": 220,
+  "template": "espresso_based",
   "ingredients": {
-    "coffee": 18,
+    "coffee": 1,
     "water": 0.04,
     "milk": 0.2,
     "cup": 1

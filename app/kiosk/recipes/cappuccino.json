@@ -1,8 +1,9 @@
 {
   "name": "Капучино",
   "price": 200,
+  "template": "espresso_based",
   "ingredients": {
-    "coffee": 18,
+    "coffee": 1,
     "water": 0.04,
     "milk": 0.15,
     "cup": 1
