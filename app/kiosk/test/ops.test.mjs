@@ -34,8 +34,19 @@ test('createRobot: неизвестный режим — ошибка конфи
   assert.throws(() => createRobot({ mode: 'nope' }), /Неизвестный режим робота: nope/);
 });
 
-test('createRobot: режим moveit ещё не реализован', () => {
-  assert.throws(() => createRobot({ mode: 'moveit' }), /moveit не реализован/);
+test('createRobot: режим moveit без ROS фолбэчит на мок-робота', async () => {
+  const robot = createRobot({
+    mode: 'moveit',
+    positions: POSITIONS,
+    config: FAST_CONFIG,
+    log: false,
+    importRclnodejs: async () => {
+      throw new Error("Cannot find module 'rclnodejs'");
+    },
+  });
+  assertRobotClient(robot);
+  await robot.moveTo(POSITIONS.coffeeMachine);
+  assert.deepEqual(robot.trace, ['moveTo coffeeMachine']);
 });
 
 test('mock_robot: мок удовлетворяет контракту и пишет трассу вызовов', async () => {

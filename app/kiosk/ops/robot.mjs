@@ -6,8 +6,65 @@
 // (см. config/positions.json).
 
 import { createMockRobot } from './mock_robot.mjs';
+import { createMoveItRobot } from './moveit_robot.mjs';
 
 export const ROBOT_MODES = ['mock', 'moveit'];
+
+// MoveIt-клиент инициализируется асинхронно (rclnodejs.init, ожидание сервера).
+// createRobot остаётся синхронным для оркестратора, поэтому возвращаем ленивый
+// фасад: первый вызов метода дожидается инициализации, а при её ошибке
+// переключается на мок-робота, чтобы киоск продолжил работать.
+function createLazyMoveItRobot(options) {
+  let instance = null;
+  let pending = null;
+  const localTrace = [];
+  const methods = ['moveTo', 'closeGripper', 'openGripper', 'pressButton', 'waitFor', 'home'];
+
+  const getInstance = () => {
+    if (!pending) {
+      pending = Promise.resolve()
+        .then(() => createMoveItRobot({ ...options, trace: localTrace }))
+        .then((robot) => {
+          instance = robot;
+          return robot;
+        })
+        .catch((err) => {
+          if (options.log !== false) {
+            console.error(`MoveIt недоступен (${err?.code ?? 'ERROR'}: ${err?.message ?? err}), фолбэк на мок-робота`);
+          }
+          const mock = createMockRobot({
+            positions: options.positions,
+            log: options.log,
+            config: options.config,
+          });
+          instance = mock;
+          return mock;
+        });
+    }
+    return pending;
+  };
+
+  return new Proxy({}, {
+    get(_target, prop) {
+      if (prop === 'trace') return instance?.trace ?? localTrace;
+      if (prop === 'ready') return getInstance();
+      if (prop === 'destroy') {
+        return async () => {
+          if (!pending) return;
+          const robot = await getInstance();
+          await robot.destroy?.();
+        };
+      }
+      if (typeof prop === 'string' && methods.includes(prop)) {
+        return async (...args) => {
+          const robot = await getInstance();
+          return robot[prop](...args);
+        };
+      }
+      return undefined;
+    },
+  });
+}
 
 /**
  * Выбрать реализацию робота.
@@ -17,11 +74,7 @@ export const ROBOT_MODES = ['mock', 'moveit'];
 export function createRobot(options = {}) {
   const mode = options.mode ?? process.env.ROBOT ?? 'mock';
   if (mode === 'mock') return createMockRobot(options.positions);
-  if (mode === 'moveit') {
-    // Реальный MoveIt-клиент (rclnodejs, move_action) появится отдельной
-    // итерацией: он тянет ROS-зависимости и не может запускаться в CI.
-    throw new Error('Режим moveit не реализован: используй ROBOT=mock');
-  }
+  if (mode === 'moveit') return createLazyMoveItRobot(options);
   throw new Error(`Неизвестный режим робота: ${mode}`);
 }
 
