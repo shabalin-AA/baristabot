@@ -78,7 +78,7 @@ export async function createMoveItRobot(options = {}) {
   const trace = options.trace ?? [];
   const record = (event) => {
     trace.push(event);
-    if (log) console.log(`[robot] ${event}`);
+    if (log) console.log(`[moveit_robot] ${event}`);
   };
 
   const moveTimeoutMs = options.moveTimeoutMs ?? DEFAULT_MOVE_TIMEOUT_MS;

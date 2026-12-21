@@ -61,7 +61,7 @@ export function createMockRobot(options = {}) {
 
   function record(event) {
     trace.push(event);
-    if (log) console.log(`[robot] ${event}`);
+    if (log) console.log(`[mock_robot] ${event}`);
   }
 
   return {
