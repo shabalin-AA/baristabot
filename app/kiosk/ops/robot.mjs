@@ -6,11 +6,11 @@
 // (см. config/positions.json).
 
 import { createMockRobot } from './mock_robot.mjs';
-import { createMoveItRobot } from './moveit_robot.mjs';
+import { createRosRobot } from './ros_robot.mjs';
 
 export const ROBOT_MODES = ['mock', 'moveit'];
 
-// MoveIt-клиент инициализируется асинхронно (rclnodejs.init, ожидание сервера).
+// ROS-клиент инициализируется асинхронно (rclnodejs.init, создание node).
 // createRobot остаётся синхронным для оркестратора, поэтому возвращаем ленивый
 // фасад: первый вызов метода дожидается инициализации, а при её ошибке
 // переключается на мок-робота, чтобы киоск продолжил работать.
@@ -23,14 +23,14 @@ function createLazyMoveItRobot(options) {
   const getInstance = () => {
     if (!pending) {
       pending = Promise.resolve()
-        .then(() => createMoveItRobot({ ...options, trace: localTrace }))
+        .then(() => createRosRobot({ ...options, trace: localTrace }))
         .then((robot) => {
           instance = robot;
           return robot;
         })
         .catch((err) => {
           if (options.log !== false) {
-            console.error(`MoveIt недоступен (${err?.code ?? 'ERROR'}: ${err?.message ?? err}), фолбэк на мок-робота`);
+            console.error(`ROS-робот недоступен (${err?.code ?? 'ERROR'}: ${err?.message ?? err}), фолбэк на мок-робота`);
           }
           const mock = createMockRobot({
             positions: options.positions,

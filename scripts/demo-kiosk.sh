@@ -1,8 +1,12 @@
 #!/bin/bash
 set -e
 
+ROOT_DIR=$(cd "$(dirname "$0")/.." && pwd)
+ROBOT_DIR="$ROOT_DIR/app/robot"
+cd "$ROOT_DIR"
+
 source /opt/ros/humble/setup.bash
-source install/setup.bash
+[ -f install/setup.bash ] && source install/setup.bash
 
 # Проверка, что MoveIt запущен
 if ! ros2 action list 2>/dev/null | grep -q move_action; then
@@ -10,12 +14,32 @@ if ! ros2 action list 2>/dev/null | grep -q move_action; then
     exit 1
 fi
 
-# Режим робота (по умолчанию moveit)
+# Режим робота (по умолчанию moveit) и порт киоска (по умолчанию 3000)
 ROBOT_MODE=${ROBOT:-moveit}
+PORT=${PORT:-3000}
 
-# Обработка Ctrl+C
-trap 'echo -e "\n🛑 Остановка киоска..."; exit 0' INT
+if ss -ltn 2>/dev/null | grep -Eq "[:.]${PORT}[[:space:]]"; then
+    echo "❌ Порт ${PORT} уже занят. Останови старый процесс или запусти с другим портом: PORT=3001 ./scripts/demo-kiosk.sh"
+    exit 1
+fi
 
-echo "🤖 Запуск киоска (ROBOT=$ROBOT_MODE)..."
-cd app/kiosk
-ROBOT=$ROBOT_MODE node server.mjs
+ROBOT_PID=""
+cleanup() {
+    if [ -n "$ROBOT_PID" ] && kill -0 "$ROBOT_PID" 2>/dev/null; then
+        kill "$ROBOT_PID" 2>/dev/null || true
+        wait "$ROBOT_PID" 2>/dev/null || true
+    fi
+    echo -e "\n🛑 Остановка киоска..."
+}
+trap cleanup INT TERM EXIT
+
+echo "🤖 Запуск Python-ноды робота (robot_node)..."
+(
+    cd "$ROBOT_DIR"
+    PYTHONPATH="$ROBOT_DIR${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m robot.robot_node
+) &
+ROBOT_PID=$!
+
+echo "🤖 Запуск киоска (ROBOT=$ROBOT_MODE, PORT=$PORT)..."
+cd "$ROOT_DIR/app/kiosk"
+ROBOT=$ROBOT_MODE PORT=$PORT node server.mjs
