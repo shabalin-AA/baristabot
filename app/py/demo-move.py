@@ -37,8 +37,18 @@ GROUP = f"{ARM}_arm"
 # В home кисть висит примерно в (0.0, 0.123, -0.436): смещение по Y задано
 # самой кинематикой руки. Цель берём в пределах досягаемости рядом с home,
 # иначе IK/планировщик не найдут решение и движение не состоится.
-TARGET_POSITION = (0.0, 0.123, -0.35)
+
+#home
+TARGET_POSITION = (0.0, 0.123, -0.436)
 TARGET_QUAT = (0.0, 0.0, 0.0, 1.0)  # x, y, z, w
+
+#home2 - hands up
+TARGET_POSITION = (0.21547, -0.15253, 0.46173)
+TARGET_QUAT = (-6.3542e-05, -0.68162, -5.1625e-05, 0.73171)  # x, y, z, w
+
+#left hand move
+TARGET_POSITION = (0.29711, 0.31227, 0.45594)
+TARGET_QUAT = (-6.7443e-05, -0.68168, 2.9326e-05, 0.73165)  # x, y, z, w
 
 # Целевые позиции суставов (рад) для команды joint.
 TARGET_JOINTS = [0.0, -0.5, 0.0, 1.0, 0.0, 0.3, 0.0]
@@ -83,6 +93,7 @@ def report(moveit: MoveIt2, ok: bool, label: str) -> bool:
 
 def main() -> int:
     commands = sys.argv[1:] or ["home", "pose", "joint"]
+    commands = sys.argv[1:] or ["home", "pose"]
 
     rclpy.init()
     node = Node("barista_move")
