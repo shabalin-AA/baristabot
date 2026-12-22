@@ -113,6 +113,10 @@ class MoveItClient:
     ) -> bool:
         """Переместить кисть в позицию. Возвращает True при успехе."""
         self._clear_error()
+        # Ждём актуальное состояние суставов
+        if not self.moveit2.wait_for_joint_state(timeout_sec=2.0):
+            self._set_error("HARDWARE", "Нет данных /joint_states")
+            return False
         goal = PoseStamped()
         goal.header.frame_id = self.base_link
         try:
