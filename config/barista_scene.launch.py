@@ -13,7 +13,6 @@ from launch_ros.actions import Node
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-# !!! ГЛАВНОЕ ИЗМЕНЕНИЕ: указываем путь к твоей кастомной сцене !!!
 MJCF = ROOT / "app" / "kiosk" / "config" / "barista_scene.xml"
 
 HARDWARE_CONFIG_TEMPLATE = ROOT / "config" / "mujoco_hardware.yaml"
@@ -23,7 +22,6 @@ PRESET = "v2/default_bimanual"
 def prepare_hardware_config(headless):
     config = yaml.safe_load(HARDWARE_CONFIG_TEMPLATE.read_text())
     params = config["systems"]["MujocoSystem"]["params"]
-    # Переопределяем путь к модели на наш кастомный
     params["mujoco_model"] = str(MJCF)
     params["headless"] = "true" if headless else "false"
     tmp = Path(tempfile.mkdtemp(prefix="openarm-mujoco-")) / "hardware.yaml"
