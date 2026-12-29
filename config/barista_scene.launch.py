@@ -62,6 +62,17 @@ def launch_setup(context, *args, **kwargs):
     moveit_params.setdefault("robot_description_planning", {}).update(limits)
     moveit_params["use_sim_time"] = True
 
+    # Вендорный kinematics.yaml задаёт KDL-таймаут 0.005 с. Переопределяем здесь,
+    # не трогая файлы в src/. Важная деталь: KDL-плагин Humble в initialize()
+    # kinematics_solver_timeout НЕ читает — для сервиса compute_ik таймаут
+    # приходит полем IKRequest.timeout, которое проставляет
+    # app/py/grasp_generator.py из grasp.ik.solver_timeout_sec.
+    kinematics = moveit_params.setdefault("robot_description_kinematics", {})
+    for arm in ("left_arm", "right_arm"):
+        arm_params = kinematics.setdefault(arm, {})
+        arm_params["kinematics_solver_timeout"] = 0.5
+        arm_params["kinematics_solver_search_resolution"] = 0.0001
+
     bringup_share = Path(get_package_share_directory("openarm_bringup"))
     controllers_file = (
         bringup_share / "config" / "controllers" / "openarm_bimanual_moveit_controllers.yaml"

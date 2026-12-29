@@ -1,0 +1,162 @@
+# Параметры генератора поз захвата и пайплайна Pick & Place.
+#
+# Единственный источник констант для app/py/scene_manager.py,
+# app/py/grasp_generator.py и app/py/pick_place_executor.py.
+#
+# Все строки, содержащие {arm}, подставляются из robot.arm (см. app/py/grasp_config.py).
+# Имена линков и суставов соответствуют модели OpenArm v2
+# (см. app/docs/openarm-v2-model.md).
+
+robot:
+  # Какую руку использует пайплайн: left | right
+  arm: left
+  world_frame: world
+  base_link: "openarm_{arm}_base_link"
+  ee_link: "openarm_{arm}_ee_base_link"
+  group_name: "{arm}_arm"
+  # Линк, для которого решается IK. Пустая строка = не передавать ik_link_name
+  # и дать MoveIt взять конечное звено группы самому (путь по умолчанию).
+  #
+  # Явно указывать ee_base_link не нужно: самотест FK->IK подтвердил, что в
+  # собранной xacro-модели его кадр совпадает с кадром link7
+  # (pos [0.212, 0.123, -0.229], -Z [1.00, -0.00, -0.06]), то есть это и есть
+  # конечное звено цепочки left_arm.
+  ik_link: ""
+  joints:
+    - "openarm_{arm}_joint1"
+    - "openarm_{arm}_joint2"
+    - "openarm_{arm}_joint3"
+    - "openarm_{arm}_joint4"
+    - "openarm_{arm}_joint5"
+    - "openarm_{arm}_joint6"
+    - "openarm_{arm}_joint7"
+  # Линки, между которыми MoveIt разрешает контакт с прикрепляемым объектом.
+  # В v2 gripper (pinch_gripper) имеет три линка; v1-имена (hand, left_finger,
+  # right_finger) в этой модели не существуют.
+  touch_links:
+    - "openarm_{arm}_ee_base_link"
+    - "openarm_{arm}_ee_link1"
+    - "openarm_{arm}_ee_link2"
+
+gripper:
+  action: "/{arm}_gripper_controller/follow_joint_trajectory"
+  joint: "openarm_{arm}_finger_joint1"
+  # joint1 — revolute 0..0.7854 рад; finger_joint2 — mimic joint1.
+  open: 0.75
+  cup_closed: 0.25
+  powder_closed: 0.15
+  duration_sec: 1.0
+  server_timeout_sec: 3.0
+
+# Режимы захвата и геометрия подхода.
+#
+# Ось -Z кадра ee_base_link — направление «пальцы вперёд». Отсюда:
+#   * SIDE_GRASP: пальцы должны смотреть горизонтально -> поворот на -90°
+#     вокруг Y, кватернион [0, -0.707, 0, 0.707]; при yaw=0 они смотрят вдоль
+#     +X базы, а Rz(yaw) поворачивает подход в нужную сторону;
+#   * TOP_GRASP:  пальцы должны смотреть вниз -> исходный кадр базы,
+#     кватернион [0, 0, 0, 1]; Rz(yaw) при этом лишь крутит кисть вокруг Z.
+grasp:
+  # Расстояние от ee_link до центра объекта при горизонтальном подходе.
+  tcp_offset: 0.148
+  # Подъём точки захвата над центром объекта (м).
+  z_bias: 0.015
+  # Отступ предзахвата от точки захвата (м).
+  pre_grasp_dist: 0.07
+  # Высота линейного подъёма после захвата (м).
+  lift_height: 0.12
+
+  side:
+    # Эталонная ориентация схвата: боковой (горизонтальный) подход.
+    quat_xyzw: [0.0, -0.707, 0.0, 0.707]
+    # Веер углов подхода: delta от 0 до +/-max_delta_deg с шагом step_deg.
+    max_delta_deg: 90.0
+    step_deg: 10.0
+
+  top:
+    # Эталонная ориентация схвата: подход сверху, ee стоит над объектом.
+    quat_xyzw: [0.0, 0.0, 0.0, 1.0]
+    # Расстояние от ee_link до точки захвата по вертикали.
+    tcp_offset: 0.148
+    max_delta_deg: 90.0
+    step_deg: 15.0
+
+  ik:
+    # Сквозная проверка достижимости всех точек цепочки до начала движения.
+    # Вызывается напрямую сервис moveit/compute_ik с avoid_collisions=false:
+    # у pymoveit2.compute_ik() проверка коллизий зашита жёстко, а точка grasp
+    # намеренно попадает в объект. Пред-проверка отвечает только на вопрос
+    # «достижимо ли», коллизии дальше проверяет планировщик.
+    use_service: true
+    avoid_collisions: false
+    server_timeout_sec: 2.0
+    # Таймаут внутри move_group (поле IKRequest.timeout). KDL в Humble НЕ читает
+    # параметр kinematics_solver_timeout, поэтому задаётся только здесь.
+    # При 0 солвер делает ровно одну попытку от сида; при >0 после неудачи
+    # он пересевает позу случайными значениями и повторяет до истечения времени.
+    solver_timeout_sec: 0.5
+    # Клиентский таймаут ожидания ответа: KDL с solver_timeout_sec=0.5
+    # может отвечать дольше секунды на сложной позе.
+    timeout_sec: 3.0
+
+  cost:
+    # Вес отклонения суставов от текущего положения в функции стоимости.
+    joint_deviation_weight: 1.0
+    # Вес длины переноса кисти от точки захвата до точки постановки: без него
+    # выбирается формально годный подход с длинным переносом над столом.
+    carry_weight: 1.0
+
+planning:
+  max_velocity: 0.3
+  max_acceleration: 0.3
+  num_planning_attempts: 10
+  allowed_planning_time: 5.0
+  timeout_sec: 10.0
+  execution_timeout_sec: 20.0
+  # Линейный наезд на объект: мелкий шаг и допустимая недостижимая доля пути.
+  cartesian_max_step: 0.005
+  cartesian_fraction_threshold: 0.90
+
+# Сцена демо-скриптов. Координаты заданы в frame world
+# (система MuJoCo == TF-фрейм world, см. app/kiosk/config/README.md).
+scene:
+  table:
+    id: table
+    type: box
+    frame: world
+    position: [0.45, 0.0, 0.36]
+    # moveit_msgs/SolidPrimitive использует ПОЛНЫЕ размеры.
+    size: [0.82, 1.10, 0.08]
+  cup:
+    id: cup
+    type: cylinder
+    frame: world
+    position: [0.40, 0.40, 0.452]
+    height: 0.10
+    radius: 0.04
+    # Куда стакан ставится после захвата (тоже в world). Центр цилиндра:
+    # верх стола 0.40 + полувысота 0.05 + зазор 0.002 = 0.452.
+    place: [0.40, 0.22, 0.452]
+
+debug:
+  # MarkerArray с кандидатными позами (зелёный — валидные, красный — отброшенные).
+  markers_topic: /grasp_candidates
+  markers_enabled: false
+
+# Постановка объекта на место.
+#
+# В демо-сцене стакан — свободное тело MuJoCo (freejoint) без плагина
+# физического захвата: attach в PlanningScene переносит его только в модели
+# MoveIt, а симулятор продолжает держать тело там, где оно было. Поэтому после
+# открытия гриппера поза объекта записывается напрямую в qpos сервисом
+# set_free_joint_state (аналог Gazebo set_entity_state).
+place:
+  # true — доставлять объект в целевую точку через сервис; false — полагаться
+  # только на физический захват (для реального робота или сцены с grip-плагином).
+  teleport: true
+  service: /mujoco_ros2_control_node/set_free_joint_state
+  # Фрейм, в котором задаётся целевая поза свободного тела.
+  frame: world
+  # Пауза на оседание тела после записи позы (стакан садится на стол).
+  settle_sec: 0.3
+  server_timeout_sec: 3.0
