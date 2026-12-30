@@ -18,7 +18,10 @@ function createLazyMoveItRobot(options) {
   let instance = null;
   let pending = null;
   const localTrace = [];
-  const methods = ['moveTo', 'closeGripper', 'openGripper', 'pressButton', 'waitFor', 'home'];
+  const methods = [
+    'moveTo', 'closeGripper', 'openGripper', 'pressButton', 'waitFor', 'home',
+    'pick', 'place', 'release',
+  ];
 
   const getInstance = () => {
     if (!pending) {
@@ -83,7 +86,10 @@ export function createRobot(options = {}) {
  * Используется в тестах, чтобы мок не разъезжался с интерфейсом.
  */
 export function assertRobotClient(robot) {
-  const methods = ['moveTo', 'closeGripper', 'openGripper', 'pressButton', 'waitFor', 'home'];
+  const methods = [
+    'moveTo', 'closeGripper', 'openGripper', 'pressButton', 'waitFor', 'home',
+    'pick', 'place', 'release',
+  ];
   for (const name of methods) {
     if (typeof robot?.[name] !== 'function') {
       throw new Error(`RobotClient: отсутствует метод ${name}()`);

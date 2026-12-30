@@ -6,6 +6,9 @@
 import { readPositionsConfig } from './mock_robot.mjs';
 
 export const OPS = {
+  // Взять стакан. Пока идёт через moveTo + closeGripper: реальный pick
+  // (robot.pick) доступен клиенту, но переключение операции на него меняет
+  // трассы в test/ops.test.mjs — см. app/docs/py/kiosk-robot-bridge.md.
   place_cup: {
     label: 'Взять стакан',
     run: async (robot, params, positions) => {
@@ -39,6 +42,8 @@ export const OPS = {
       await robot.waitFor(params.volume_l ?? 0, 'volume_l');
     },
   },
+  // Выдача: поставить стакан на лоток и отпустить. Аналогично place_cup —
+  // пока moveTo + openGripper, а не robot.place().
   serve: {
     label: 'Выдать напиток',
     run: async (robot, params, positions) => {

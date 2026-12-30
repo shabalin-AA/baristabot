@@ -12,6 +12,9 @@ const MESSAGE_TYPE = 'std_msgs/msg/String';
 
 // Python-нода сама ждёт выполнение движения до 30 сек; клиент даёт запас.
 const DEFAULT_COMMAND_TIMEOUT_MS = 35_000;
+// Захват и постановка дольше: генерация кандидатов (веер IK) + 3-5 движений.
+// Значение должно превышать суммарное planning.execution_timeout_sec ноды.
+const DEFAULT_GRASP_TIMEOUT_MS = 120_000;
 
 const SUCCESS_STATUSES = new Set([
   'move_completed',
@@ -20,6 +23,9 @@ const SUCCESS_STATUSES = new Set([
   'gripper_opened',
   'button_pressed',
   'wait_completed',
+  'pick_completed',
+  'place_completed',
+  'release_completed',
   'completed',
   'ok',
 ]);
@@ -48,6 +54,7 @@ function robotError(code, message) {
  * @param {object} [options.rclnodejs] готовый модуль rclnodejs (для тестов)
  * @param {Function} [options.importRclnodejs] загрузчик rclnodejs (для тестов)
  * @param {number} [options.commandTimeoutMs] таймаут ответа ноды (35 сек)
+ * @param {number} [options.graspTimeoutMs] таймаут команд захвата (120 сек)
  * @param {string[]} [options.trace] внешний массив трассы (используется фасадом)
  * @returns {Promise<object>} RobotClient
  */
@@ -60,6 +67,7 @@ export async function createRosRobot(options = {}) {
   };
 
   const commandTimeoutMs = options.commandTimeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
+  const graspTimeoutMs = options.graspTimeoutMs ?? DEFAULT_GRASP_TIMEOUT_MS;
 
   // Конфиг нужен только для имени позиции в trace — как в mock_robot.
   let config = { positions: {}, actions: {} };
@@ -264,6 +272,51 @@ export async function createRosRobot(options = {}) {
       ensureUsable();
       record('pressButton');
       await sendCommand('press_button', {});
+    },
+
+    /**
+     * Взять объект из сцены (pick: pre-grasp → grasp → attach → lift).
+     * @param {object} [options2]
+     * @param {string} options2.objectId имя объекта в секции scene конфига (напр. 'cup')
+     * @param {string} [options2.graspMode] 'side' (по умолчанию) или 'top'
+     * @param {{x:number,y:number,z:number}} [options2.placeTarget] цель постановки в base_link
+     * @param {boolean} [options2.reset] вернуть объект в исходную точку перед захватом (по умолчанию true)
+     */
+    async pick(options2 = {}) {
+      ensureUsable();
+      const objectId = options2.objectId ?? 'cup';
+      record(`pick ${objectId}${options2.graspMode ? ` (${options2.graspMode})` : ''}`);
+      await sendCommand('pick', {
+        object_id: objectId,
+        grasp_mode: options2.graspMode ?? 'side',
+        ...(options2.placeTarget ? { place_target: options2.placeTarget } : {}),
+        reset: options2.reset ?? true,
+      }, graspTimeoutMs);
+    },
+
+    /**
+     * Поставить поднятый объект в целевую точку и отпустить его.
+     * @param {object} [options2]
+     * @param {{x:number,y:number,z:number}} [options2.target] цель в base_link
+     * @param {string} [options2.objectId] объект (по умолчанию последний взятый)
+     * @param {boolean} [options2.teleport] доставить тело в симулятор (по умолчанию из конфига)
+     */
+    async place(options2 = {}) {
+      ensureUsable();
+      const name = positionName(options2.target);
+      record(`place ${name ?? JSON.stringify(options2.target ?? {})}`);
+      await sendCommand('place', {
+        ...(options2.target ? { target: options2.target } : {}),
+        ...(options2.objectId ? { object_id: options2.objectId } : {}),
+        ...(options2.teleport === undefined ? {} : { teleport: options2.teleport }),
+      }, graspTimeoutMs);
+    },
+
+    /** Отпустить объект на месте (detach + открыть гриппер). */
+    async release(objectId) {
+      ensureUsable();
+      record(`release ${objectId ?? '(последний)'}`);
+      await sendCommand('release', objectId ? { object_id: objectId } : {}, graspTimeoutMs);
     },
 
     // Дозирование: Python-нода спит столько же, сколько мок-робот

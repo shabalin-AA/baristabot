@@ -92,6 +92,28 @@ export function createMockRobot(options = {}) {
       await sleep(actionMs('press_brew'));
     },
 
+    // Захват/постановка: в мок-режиме имитируются длительным сном. Реальная
+    // геометрия (веер кандидатов, IK, planning scene) живёт в app/robot.
+    async pick(options = {}) {
+      await loadConfig();
+      const objectId = options.objectId ?? 'cup';
+      record(`pick ${objectId}${options.graspMode ? ` (${options.graspMode})` : ''}`);
+      await sleep(actionMs('pick'));
+    },
+
+    async place(options = {}) {
+      await loadConfig();
+      const name = Object.keys(positions).find((k) => positions[k] === options.target);
+      record(`place ${name ?? JSON.stringify(options.target ?? {})}`);
+      await sleep(actionMs('place'));
+    },
+
+    async release(objectId) {
+      await loadConfig();
+      record(`release ${objectId ?? '(последний)'}`);
+      await sleep(100);
+    },
+
     // Дозирование: мок спит пропорционально объёму в литрах (1 л ≈ 1000 мс,
     // т.е. 40 мл ≈ 40 мс), но не дольше разумного.
     async waitFor(amount, unit = 'volume_l') {

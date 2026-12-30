@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>robot</name>
-  <version>0.1.0</version>
-  <description>Baristabot robot control node</description>
+  <version>0.2.0</version>
+  <description>Baristabot robot control node: MoveIt pick/place primitives for kiosk commands</description>
   <maintainer email="shabalin.aa@greendatasoft.ru">shabalin-aa</maintainer>
   <license>MIT</license>
 
@@ -12,8 +12,20 @@
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>shape_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
   <exec_depend>moveit_msgs</exec_depend>
   <exec_depend>pymoveit2</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>tf2_geometry_msgs</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <!-- Свободные тела MuJoCo (постановка объекта при place.teleport=true).
+       Пакет вендорный: лежит в src/mujoco_ros2_control и собирается в этом же
+       workspace. Для реального робота не нужен — см. app/docs/py/kiosk-robot-bridge.md. -->
+  <exec_depend>mujoco_ros2_control_msgs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
